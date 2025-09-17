@@ -8,10 +8,14 @@ import Grid from '@mui/material/Grid';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import logo from '../../assets/logo.svg';
+import { validateEmail, validatePassword } from './validation';
 
-
+// See comments in validation.js
 export default function LoginForm() {
   const [showAlert, setShowAlert] = useState(false);
+  const [showErrorEmail, setShowErrorEmail] = useState(false);
+  const [showErrorPassword, setShowErrorPassword] = useState(false);
+
   const validateForm = (event) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget);
@@ -19,7 +23,23 @@ export default function LoginForm() {
     const password = data.get('password');
 
     // Add validation code here
+    const emailValidatorResult = validateEmail(email);
 
+    if (!emailValidatorResult) {
+      setShowErrorEmail("Invalid email address");
+    } else {
+      setShowErrorEmail(false);
+    }
+
+    const passwordError = validatePassword(password);
+
+    if (passwordError) {
+      setShowErrorPassword(passwordError);
+    } else {
+      setShowErrorPassword(false);
+    }
+
+    return (emailValidatorResult && !passwordError);
   }
 
   const handleSubmit = (event) => {
@@ -29,8 +49,9 @@ export default function LoginForm() {
       email: data.get('email'),
       password: data.get('password'),
     });
-    validateForm(event);
+    if (validateForm(event)) {
     setShowAlert("Login Successful");
+    } else {}
   };
 
   return (
@@ -79,6 +100,8 @@ export default function LoginForm() {
           </Typography>
           <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 1 }}>
             <TextField
+              error={showErrorEmail}
+              helperText={showErrorEmail}
               margin="normal"
               required
               fullWidth
@@ -89,6 +112,8 @@ export default function LoginForm() {
               autoFocus
             />
             <TextField
+              error={showErrorPassword}
+              helperText={showErrorPassword}
               margin="normal"
               required
               fullWidth
